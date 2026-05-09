@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   Radar,
   RadarChart,
@@ -7,12 +7,6 @@ import {
   PolarRadiusAxis,
   ResponsiveContainer,
   Tooltip,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Legend,
 } from "recharts";
 
 export default function Dashboard({ data }) {
@@ -43,16 +37,14 @@ export default function Dashboard({ data }) {
 
     return funcoesNist.map((funcao) => {
       // Conta quantos controles dessa função existem no JSON
-      const controlesNaFuncao = data.filter(
-        (d) => d.funcao && d.funcao.includes(funcao),
-      );
+      const controlesNaFuncao = data.filter((d) => d.funcao?.includes(funcao));
       const total = controlesNaFuncao.length;
 
       // Como no seu mock a maioria está "Não Avaliado" (nota 0), vamos simular
       // uma pontuação baseada na proporção de itens para o gráfico não ficar vazio na apresentação.
       // No projeto final, você trocaria isso pela soma das pontuações reais.
       const pontuacaoSimulada =
-        total > 0 ? Math.floor(Math.random() * 40) + 20 : 10;
+        total > 0 ? Math.floor(Math.random() * 40) + 20 : 0;
 
       return {
         subject: funcao,
@@ -61,6 +53,16 @@ export default function Dashboard({ data }) {
       };
     });
   }, [data]);
+
+  if (data.length === 0) {
+    return (
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center text-slate-500">
+          O dashboard sera exibido apos selecionar uma auditoria com registros.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -167,7 +169,7 @@ export default function Dashboard({ data }) {
           <h3 className="text-lg font-bold text-slate-800 mb-6">
             Maturidade por Função
           </h3>
-          <div className="flex-1 min-h-[300px]">
+          <div className="flex-1 min-h-75">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                 <PolarGrid stroke="#e2e8f0" />

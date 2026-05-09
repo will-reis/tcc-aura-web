@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function ControlCard({ data }) {
   // Define a cor da badge baseado no status
   const getStatusColor = (status) => {
@@ -11,10 +9,27 @@ export default function ControlCard({ data }) {
   };
 
   // Limpa os colchetes chatos da string de gaps (já que o Python exportou como string de array)
-  const formatGaps = (gapsText) => {
-    if (!gapsText) return "Nenhum gap identificado.";
-    return gapsText.replace(/\[|\]|'/g, "");
+  const formatGaps = (gapsValue) => {
+    if (!gapsValue || (Array.isArray(gapsValue) && gapsValue.length === 0)) {
+      return "Nenhum gap identificado.";
+    }
+
+    if (Array.isArray(gapsValue)) {
+      return gapsValue.join(" ");
+    }
+
+    return String(gapsValue).replace(/\[|\]|'/g, "");
   };
+
+  const recommendations = Array.isArray(data.recomendacoes)
+    ? data.recomendacoes
+    : data.recomendacoes
+      ? [String(data.recomendacoes)]
+      : ["Sem recomendacoes fornecidas."];
+
+  const categoryName = data.categoria
+    ? data.categoria.split(" (")[0]
+    : "Categoria nao informada";
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-200">
@@ -26,9 +41,9 @@ export default function ControlCard({ data }) {
           </span>
           <h3 className="text-lg font-bold text-slate-800 mt-1 flex items-center gap-2">
             <span className="bg-slate-800 text-white px-2 py-0.5 rounded text-sm">
-              {data.subcategoria_id}
+              {data.subcategoria_id || "--"}
             </span>
-            {data.categoria.split(" (")[0]} {/* Pega só o nome da categoria */}
+            {categoryName}
           </h3>
         </div>
         <span
@@ -42,7 +57,9 @@ export default function ControlCard({ data }) {
       <div className="p-5 space-y-5">
         {/* Descrição do Controle */}
         <div>
-          <p className="text-sm text-slate-600 italic">"{data.descricao}"</p>
+          <p className="text-sm text-slate-600 italic">
+            "{data.descricao || "Sem descricao."}"
+          </p>
         </div>
 
         {/* Cenário Encontrado pela IA */}
@@ -66,7 +83,9 @@ export default function ControlCard({ data }) {
             </svg>
             Análise do Cenário Atual (IA)
           </h4>
-          <p className="text-sm text-slate-700">{data.cenario_atual}</p>
+          <p className="text-sm text-slate-700">
+            {data.cenario_atual || "Sem cenario informado."}
+          </p>
         </div>
 
         {/* Gaps e Recomendações (Grid) */}
@@ -117,8 +136,8 @@ export default function ControlCard({ data }) {
               Plano de Ação
             </h4>
             <ul className="list-disc list-inside text-sm text-blue-800">
-              {data.recomendacoes.map((rec) => (
-                <li key={rec}>{rec}</li>
+              {recommendations.map((rec, index) => (
+                <li key={`${rec}-${index + 1}`}>{rec}</li>
               ))}
             </ul>
           </div>
